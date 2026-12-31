@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="ne" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>देवराज सापकोटा - व्यक्तिगत आम्दानी खर्च तथा लेनदेन अभिलेख</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Devanagari"', 'Kalimati', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', Kalimati, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        /* Custom scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+
+        /* Print & PDF Optimization for A4 Statements */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 11px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #tabStatements {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #statementPreviewArea {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 6px 8px !important;
+                color: #0f172a !important;
+            }
+            thead th {
+                background-color: #f1f5f9 !important;
+            }
+            tr {
+                page-break-inside: avoid !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="no-print bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-tight">देवराज सापकोटा</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">व्यक्तिगत आम्दानी, खर्च तथा लेनदेन अभिलेख</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-3">
+                    <div class="text-right hidden md:block">
+                        <p id="currentDateDisplay" class="text-sm font-medium text-slate-700 dark:text-slate-200"></p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">स्वतः ब्राउजरमा सुरक्षित हुन्छ</p>
+                    </div>
+                    <!-- Cloud Sync Status / Google Sign-In Button -->
+                    <button id="cloudAuthBtn" onclick="openCloudModal()" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-sm" title="क्लाउड सिंक तथा गुगल लगइन">
+                        <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                        <span id="cloudStatusText" class="truncate max-w-[160px] sm:max-w-[240px]">Sign in with Google</span>
+                    </button>
+                    <button id="themeToggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 text-sm font-medium" title="लाइट/डार्क मोड बदल्नुहोस्">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                        <span class="sm:hidden">मोड</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Summary Dashboard Cards -->
+        <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Total Income -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-emerald-200 dark:border-emerald-900/50 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-emerald-700 dark:text-emerald-400">कुल आम्दानी</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="summaryIncome" class="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400">रू. 0</p>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500"></div>
+            </div>
+
+            <!-- Total Expense -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-rose-200 dark:border-rose-900/50 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-rose-700 dark:text-rose-400">कुल खर्च</span>
+                    <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                        <i data-lucide="trending-down" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="summaryExpense" class="text-xl sm:text-2xl font-bold text-rose-700 dark:text-rose-400">रू. 0</p>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-rose-500"></div>
+            </div>
+
+            <!-- Net Balance -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-blue-200 dark:border-blue-900/50 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-blue-700 dark:text-blue-400">हालको बचत / बाँकी</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                        <i data-lucide="landmark" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="summaryBalance" class="text-xl sm:text-2xl font-bold text-blue-700 dark:text-blue-400">रू. 0</p>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-blue-500"></div>
+            </div>
+
+            <!-- Receivable -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-teal-200 dark:border-teal-900/50 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-teal-700 dark:text-teal-400">मैले पाउनु पर्ने</span>
+                    <div class="w-8 h-8 rounded-lg bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                        <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="summaryReceivable" class="text-xl sm:text-2xl font-bold text-teal-700 dark:text-teal-400">रू. 0</p>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-teal-500"></div>
+            </div>
+
+            <!-- Payable -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-amber-200 dark:border-amber-900/50 shadow-sm relative overflow-hidden sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-amber-700 dark:text-amber-400">मैले तिर्नु पर्ने</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <p id="summaryPayable" class="text-xl sm:text-2xl font-bold text-amber-700 dark:text-amber-400">रू. 0</p>
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-amber-500"></div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="no-print bg-white dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row w-full sm:w-auto shadow-sm gap-1 sm:gap-0">
+            <button id="tabBtnIncome" onclick="switchTab('income')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <span>आम्दानी र खर्च</span>
+            </button>
+            <button id="tabBtnLenDen" onclick="switchTab('lenden')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>लेनदेन (पाउनु / तिर्नु पर्ने)</span>
+            </button>
+            <button id="tabBtnStatements" onclick="switchTab('statements')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>रिपोर्ट / स्टेटमेन्ट (PDF)</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: Income & Expense -->
+        <section id="tabIncome" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Entry Form -->
+                <div class="lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm h-fit">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
+                        नयाँ अभिलेख थप्नुहोस्
+                    </h2>
+                    <form id="ieForm" onsubmit="addIncomeExpense(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">प्रकार</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ieType" value="income" class="peer sr-only" checked>
+                                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-600 text-sm font-semibold peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 dark:peer-checked:bg-emerald-900/30 dark:peer-checked:text-emerald-400 transition">
+                                        + आम्दानी
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ieType" value="expense" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-600 text-sm font-semibold peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 dark:peer-checked:bg-rose-900/30 dark:peer-checked:text-rose-400 transition">
+                                        - खर्च
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="ieTitle" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">शीर्षक / विवरण *</label>
+                            <input type="text" id="ieTitle" required placeholder="जस्तै: मासिक तलब, तरकारी खरिद" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="ieCategory" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">श्रेणी *</label>
+                                <select id="ieCategory" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                                    <option value="तलब">तलब</option>
+                                    <option value="व्यवसाय">व्यवसाय</option>
+                                    <option value="भाडा">भाडा</option>
+                                    <option value="घरखर्च">घरखर्च</option>
+                                    <option value="खाद्यान्न">खाद्यान्न</option>
+                                    <option value="बिजुली/पानी/इन्टरनेट">बिजुली/पानी/इन्टरनेट</option>
+                                    <option value="शिक्षा">शिक्षा</option>
+                                    <option value="स्वास्थ्य">स्वास्थ्य</option>
+                                    <option value="यातायात">यातायात</option>
+                                    <option value="अन्य">अन्य</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ieAmount" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">रकम (रू.) *</label>
+                                <input type="number" id="ieAmount" required min="1" step="0.01" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="ieDate" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">मिति *</label>
+                            <input type="date" id="ieDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label for="ieNotes" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">कैफियत (ऐच्छिक)</label>
+                            <input type="text" id="ieNotes" placeholder="थप जानकारी भए यहाँ लेख्नुहोस्..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            अभिलेख सुरक्षित गर्नुहोस्
+                        </button>
+                    </form>
+                </div>
+
+                <!-- List & Category Breakdown -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Category Breakdown -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-500"></i>
+                                कुन शीर्षकमा कति खर्च / आम्दानी भयो?
+                            </h3>
+                            <select id="breakdownType" onchange="renderCategoryBreakdown()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 outline-none">
+                                <option value="expense">खर्च विवरण</option>
+                                <option value="income">आम्दानी विवरण</option>
+                            </select>
+                        </div>
+                        <div id="categoryBreakdown" class="space-y-3">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Records Table Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">आम्दानी र खर्चको सूची</h3>
+                                <span id="ieCountBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 w-fit">0 अभिलेख</span>
+                            </div>
+                            <!-- Search & Filter -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+                                    <input type="text" id="ieSearch" oninput="renderIncomeExpense()" placeholder="खोज्नुहोस्..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <select id="ieFilterType" onchange="renderIncomeExpense()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="all">सबै प्रकार</option>
+                                    <option value="income">आम्दानी मात्र</option>
+                                    <option value="expense">खर्च मात्र</option>
+                                </select>
+                                <select id="ieFilterCategory" onchange="renderIncomeExpense()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="all">सबै श्रेणी</option>
+                                    <option value="तलब">तलब</option>
+                                    <option value="व्यवसाय">व्यवसाय</option>
+                                    <option value="भाडा">भाडा</option>
+                                    <option value="घरखर्च">घरखर्च</option>
+                                    <option value="खाद्यान्न">खाद्यान्न</option>
+                                    <option value="बिजुली/पानी/इन्टरनेट">बिजुली/पानी/इन्टरनेट</option>
+                                    <option value="शिक्षा">शिक्षा</option>
+                                    <option value="स्वास्थ्य">स्वास्थ्य</option>
+                                    <option value="यातायात">यातायात</option>
+                                    <option value="अन्य">अन्य</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">मिति</th>
+                                        <th class="px-4 py-3 font-semibold">विवरण / श्रेणी</th>
+                                        <th class="px-4 py-3 font-semibold text-right">रकम</th>
+                                        <th class="px-4 py-3 font-semibold text-center w-16">कार्य</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ieTableBody" class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: LenDen (Transactions: Receivable / Payable) -->
+        <section id="tabLenDen" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Transaction Form -->
+                <div class="lg:col-span-1 bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm h-fit">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>
+                        नयाँ लेनदेन थप्नुहोस्
+                    </h2>
+                    <form id="ldForm" onsubmit="addTransaction(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">लेनदेनको प्रकार</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ldType" value="receivable" class="peer sr-only" checked>
+                                    <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-600 text-xs sm:text-sm font-semibold peer-checked:bg-teal-50 peer-checked:border-teal-500 peer-checked:text-teal-700 dark:peer-checked:bg-teal-900/30 dark:peer-checked:text-teal-400 transition">
+                                        मैले पाउनु पर्ने
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="ldType" value="payable" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-600 text-xs sm:text-sm font-semibold peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 dark:peer-checked:bg-amber-900/30 dark:peer-checked:text-amber-400 transition">
+                                        मैले तिर्नु पर्ने
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="ldPerson" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">व्यक्तिको / पसलको नाम *</label>
+                            <input type="text" id="ldPerson" required placeholder="जस्तै: हरि प्रसाद शर्मा" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label for="ldAmount" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">रकम (रू.) *</label>
+                            <input type="number" id="ldAmount" required min="1" step="0.01" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="ldDate" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">मिति *</label>
+                                <input type="date" id="ldDate" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label for="ldDueDate" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">भाका (ऐच्छिक)</label>
+                                <input type="date" id="ldDueDate" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="ldNotes" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">विवरण / कैफियत (ऐच्छिक)</label>
+                            <input type="text" id="ldNotes" placeholder="जस्तै: सापटी दिएको, उधारो बाँकी" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            लेनदेन सुरक्षित गर्नुहोस्
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Person Summary & Transactions List -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Person Summary -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="users" class="w-5 h-5 text-teal-500"></i>
+                            व्यक्तिअनुसार बाँकी सारांश
+                        </h3>
+                        <div id="personSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Transactions Table Card -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white">लेनदेनको विस्तृत सूची</h3>
+                            <select id="ldFilterStatus" onchange="renderTransactions()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="all">सबै लेनदेन</option>
+                                <option value="receivable">पाउनुपर्ने (बाँकी)</option>
+                                <option value="payable">तिर्नुपर्ने (बाँकी)</option>
+                                <option value="settled">चुक्ता भएको</option>
+                            </select>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">व्यक्ति / विवरण</th>
+                                        <th class="px-4 py-3 font-semibold">प्रकार / मिति</th>
+                                        <th class="px-4 py-3 font-semibold text-right">रकम</th>
+                                        <th class="px-4 py-3 font-semibold text-center w-32">स्थिति / कार्य</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ldTableBody" class="divide-y divide-slate-200 dark:divide-slate-700">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Statements & PDF Reports -->
+        <section id="tabStatements" class="hidden space-y-6">
+            <!-- Filter & Action Controls (Hidden in Print) -->
+            <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                            आर्थिक रिपोर्ट तथा स्टेटमेन्ट
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">आवश्यक प्रकार र मिति छानेर सिधै PDF डाउनलोड, प्रिन्ट वा Excel (CSV) निर्यात गर्नुहोस्।</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportStatementCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="sheet" class="w-4 h-4"></i>
+                            CSV (Excel) डाउनलोड
+                        </button>
+                        <button onclick="printStatement()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            PDF डाउनलोड / प्रिन्ट गर्नुहोस्
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
+                    <!-- Statement Type -->
+                    <div class="lg:col-span-1">
+                        <label for="stmtType" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">स्टेटमेन्टको प्रकार</label>
+                        <select id="stmtType" onchange="onStatementTypeChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="ie">आम्दानी र खर्च स्टेटमेन्ट</option>
+                            <option value="category">श्रेणीगत विवरण (Category)</option>
+                            <option value="person">व्यक्तिगत लेनदेन स्टेटमेन्ट</option>
+                        </select>
+                    </div>
+
+                    <!-- Month Quick Filter -->
+                    <div id="stmtMonthWrapper">
+                        <label for="stmtMonth" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">महिना छान्नुहोस्</label>
+                        <input type="month" id="stmtMonth" onchange="applyMonthFilter()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- From Date -->
+                    <div id="stmtFromWrapper">
+                        <label for="stmtFromDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">सुरु मिति (देखि)</label>
+                        <input type="date" id="stmtFromDate" onchange="clearMonthAndRender()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- To Date -->
+                    <div id="stmtToWrapper">
+                        <label for="stmtToDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">अन्तिम मिति (सम्म)</label>
+                        <input type="date" id="stmtToDate" onchange="clearMonthAndRender()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Person Selector (for Person Ledger Statement) -->
+                    <div id="stmtPersonWrapper" class="hidden lg:col-span-2">
+                        <label for="stmtPerson" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">व्यक्ति छान्नुहोस्</label>
+                        <select id="stmtPerson" onchange="renderStatement()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">सबै व्यक्तिहरू</option>
+                        </select>
+                    </div>
+
+                    <!-- Reset Filter Button -->
+                    <div id="stmtResetWrapper" class="flex items-end">
+                        <button onclick="resetStatementFilters()" class="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
+                            फिल्टर हटाउनुहोस्
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printable Statement Sheet -->
+            <div id="statementPreviewArea" class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+                <!-- Formal Statement Header -->
+                <div class="border-b-2 border-slate-800 dark:border-slate-300 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">देवराज सापकोटा - व्यक्तिगत आर्थिक विवरण</h2>
+                        <p id="stmtHeaderSubtitle" class="text-sm font-semibold text-indigo-700 dark:text-indigo-400 mt-1">आम्दानी र खर्चको पूर्ण स्टेटमेन्ट</p>
+                    </div>
+                    <div class="text-left sm:text-right text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
+                        <p id="stmtPeriodText" class="font-semibold text-slate-800 dark:text-slate-200">अवधि: सबै अभिलेख</p>
+                        <p id="stmtPrintedDateText">प्रिन्ट मिति: -</p>
+                    </div>
+                </div>
+
+                <!-- Dynamic Statement Body -->
+                <div id="stmtBodyContent" class="space-y-5">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+
+                <!-- Formal Signature Footer -->
+                <div class="pt-10 mt-8 border-t border-slate-200 dark:border-slate-700 grid grid-cols-2 gap-8 text-xs text-slate-600 dark:text-slate-400">
+                    <div>
+                        <div class="w-44 border-b border-slate-500 dark:border-slate-400 h-8"></div>
+                        <p class="mt-1.5 font-semibold text-slate-800 dark:text-slate-200">तयार पार्नेको हस्ताक्षर</p>
+                        <p>देवराज सापकोटा</p>
+                    </div>
+                    <div class="text-right flex flex-col items-end">
+                        <div class="w-44 border-b border-slate-500 dark:border-slate-400 h-8"></div>
+                        <p class="mt-1.5 font-semibold text-slate-800 dark:text-slate-200">प्रमाणित गर्नेको हस्ताक्षर / मिति</p>
+                        <p class="text-slate-500">व्यक्तिगत अभिलेख प्रयोजनका लागि</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Management Footer Card -->
+        <section class="no-print bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="database" class="w-4 h-4 text-blue-500"></i>
+                        डेटा सुरक्षा र ब्याकअप
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">तपाईँको सबै हिसाबकिताब यही ब्राउजरमा सुरक्षित रहन्छ। सुरक्षित राख्न समय-समयमा ब्याकअप डाउनलोड गर्नुहोस्।</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openCloudModal()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition flex items-center gap-1.5 border border-indigo-200 dark:border-indigo-800">
+                        <i data-lucide="cloud" class="w-4 h-4"></i>
+                        क्लाउड सिंक / गुगल लगइन
+                    </button>
+                    <button onclick="exportData()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        डेटा डाउनलोड (Backup JSON)
+                    </button>
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        डेटा अपलोड (Restore JSON)
+                        <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                    </label>
+                    <button onclick="openClearModal()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        सबै हटाउनुहोस्
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print py-5 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-auto">
+        <p>© <span id="footerYear"></span> देवराज सापकोटा - व्यक्तिगत आम्दानी खर्च तथा लेनदेन अभिलेख</p>
+    </footer>
+
+    <!-- Custom Confirmation Modal (No alert/confirm used) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+                <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/40 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">निश्चित हुनुहुन्छ?</h3>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300">के तपाईँ सबै आम्दानी, खर्च र लेनदेनको डेटा स्थायी रूपमा हटाउन चाहनुहुन्छ? यो कार्य उल्टाउन सकिँदैन।</p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeClearModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold">रद्द गर्नुहोस्</button>
+                <button onclick="confirmClearAll()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">हो, सबै हटाउनुहोस्</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cloud Sync & Google Authentication Modal -->
+    <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="cloud" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-tight">क्लाउड ब्याकअप र सिंक</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">मोबाइल र कम्प्युटरमा स्वतः सिंक</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Status Box -->
+            <div id="cloudModalStatusBox" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 text-xs">हालको अवस्था:</span>
+                    <span id="cloudModalBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">अफलाइन / लगइन बाँकी</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 text-xs">लक्षित इमेल:</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-200 text-xs">devrajsapkota55@gmail.com</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 text-xs">पछिल्लो सिंक:</span>
+                    <span id="cloudLastSyncText" class="text-xs text-slate-600 dark:text-slate-300">सिंक भएको छैन</span>
+                </div>
+            </div>
+
+            <p id="cloudModalHelpText" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                गुगल खाता (<span class="font-semibold">devrajsapkota55@gmail.com</span>) बाट साइन इन गरेपछि तपाईँको सबै आम्दानी, खर्च र लेनदेनको डेटा सुरक्षित रूपमा क्लाउडमा सेभ हुन्छ र अर्को डिभाइसबाट खोल्दा स्वतः देखिन्छ।
+            </p>
+
+            <!-- Action Buttons -->
+            <div id="cloudSignedOutActions" class="flex flex-col gap-2.5">
+                <button onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    Sign in with Google (devrajsapkota55@gmail.com)
+                </button>
+            </div>
+
+            <div id="cloudSignedInActions" class="hidden flex flex-col gap-2.5">
+                <button onclick="forceCloudSyncNow()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    अहिले क्लाउड सिंक गर्नुहोस् (Sync Now)
+                </button>
+                <button onclick="handleCloudSignOut()" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    साइन आउट गर्नुहोस्
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toastMsg">सफल भयो</span>
+        </div>
+    </div>
+
+    <script>
+        // Storage Keys
+        const STORAGE_KEY_IE = 'devraj_ie_records_v1';
+        const STORAGE_KEY_LD = 'devraj_ld_records_v1';
+        const STORAGE_KEY_THEME = 'devraj_theme_v1';
+
+        let ieRecords = [];
+        let ldRecords = [];
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setInitialDates();
+            loadData();
+            renderAll();
+            lucide.createIcons();
+        });
+
+        // Theme Handling
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+            lucide.createIcons();
+        }
+
+        // Date Setup
+        function setInitialDates() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const isoDate = `${yyyy}-${mm}-${dd}`;
+
+            document.getElementById('ieDate').value = isoDate;
+            const ldDateEl = document.getElementById('ldDate');
+            if (ldDateEl) ldDateEl.value = isoDate;
+            document.getElementById('footerYear').textContent = yyyy;
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDateDisplay').textContent = today.toLocaleDateString('ne-NP', options);
+        }
+
+        // Load Data with sample entries if completely empty
+        function loadData() {
+            const rawIE = localStorage.getItem(STORAGE_KEY_IE);
+            const rawLD = localStorage.getItem(STORAGE_KEY_LD);
+
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            if (rawIE === null && rawLD === null) {
+                ieRecords = [
+                    {
+                        id: Date.now() + 1,
+                        type: 'income',
+                        title: 'मासिक तलब (नमुना)',
+                        category: 'तलब',
+                        amount: 45000,
+                        date: todayStr,
+                        notes: 'हटाउन वा सम्पादन गर्न सकिन्छ'
+                    },
+                    {
+                        id: Date.now() + 2,
+                        type: 'expense',
+                        title: 'घरखर्च र खाद्यान्न (नमुना)',
+                        category: 'खाद्यान्न',
+                        amount: 12500,
+                        date: todayStr,
+                        notes: 'चामल, दाल, तेल र तरकारी'
+                    },
+                    {
+                        id: Date.now() + 3,
+                        type: 'expense',
+                        title: 'बिजुली र इन्टरनेट बिल (नमुना)',
+                        category: 'बिजुली/पानी/इन्टरनेट',
+                        amount: 2200,
+                        date: todayStr,
+                        notes: ''
+                    }
+                ];
+                ldRecords = [
+                    {
+                        id: Date.now() + 4,
+                        type: 'receivable',
+                        person: 'हरि प्रसाद शर्मा (नमुना)',
+                        amount: 5000,
+                        date: todayStr,
+                        dueDate: '',
+                        notes: 'सापटी दिएको',
+                        settled: false
+                    },
+                    {
+                        id: Date.now() + 5,
+                        type: 'payable',
+                        person: 'सीता किराना पसल (नमुना)',
+                        amount: 1800,
+                        date: todayStr,
+                        dueDate: '',
+                        notes: 'मासिक उधारो बाँकी',
+                        settled: false
+                    }
+                ];
+                saveData();
+            } else {
+                try {
+                    ieRecords = JSON.parse(rawIE) || [];
+                    ldRecords = JSON.parse(rawLD) || [];
+                } catch (e) {
+                    ieRecords = [];
+                    ldRecords = [];
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY_IE, JSON.stringify(ieRecords));
+            localStorage.setItem(STORAGE_KEY_LD, JSON.stringify(ldRecords));
+            if (typeof window.syncToCloud === 'function') {
+                window.syncToCloud();
+            }
+        }
+
+        // Format Nepali Rupees
+        function formatNPR(amount) {
+            const num = Number(amount) || 0;
+            return 'रू. ' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        // Switch Navigation Tabs
+        function switchTab(tabName) {
+            const tabs = {
+                income: { section: 'tabIncome', btn: 'tabBtnIncome' },
+                lenden: { section: 'tabLenDen', btn: 'tabBtnLenDen' },
+                statements: { section: 'tabStatements', btn: 'tabBtnStatements' }
+            };
+
+            Object.entries(tabs).forEach(([key, ids]) => {
+                const sectionEl = document.getElementById(ids.section);
+                const btnEl = document.getElementById(ids.btn);
+                if (!sectionEl || !btnEl) return;
+
+                if (key === tabName) {
+                    sectionEl.classList.remove('hidden');
+                    btnEl.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow-sm';
+                } else {
+                    sectionEl.classList.add('hidden');
+                    btnEl.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700';
+                }
+            });
+
+            if (tabName === 'statements') {
+                populatePersonDropdown();
+                renderStatement();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // Add Income or Expense Entry
+        function addIncomeExpense(event) {
+            event.preventDefault();
+            const type = document.querySelector('input[name="ieType"]:checked').value;
+            const title = document.getElementById('ieTitle').value.trim();
+            const category = document.getElementById('ieCategory').value;
+            const amount = parseFloat(document.getElementById('ieAmount').value);
+            const date = document.getElementById('ieDate').value;
+            const notes = document.getElementById('ieNotes').value.trim();
+
+            if (!title || isNaN(amount) || amount <= 0 || !date) return;
+
+            ieRecords.unshift({
+                id: Date.now(),
+                type,
+                title,
+                category,
+                amount,
+                date,
+                notes
+            });
+
+            saveData();
+            renderAll();
+            document.getElementById('ieForm').reset();
+            setInitialDates();
+            showToast(type === 'income' ? 'आम्दानी थपियो!' : 'खर्च थपियो!');
+        }
+
+        function deleteIE(id) {
+            ieRecords = ieRecords.filter(r => r.id !== id);
+            saveData();
+            renderAll();
+            showToast('अभिलेख हटाइयो।');
+        }
+
+        // Add Transaction (LenDen)
+        function addTransaction(event) {
+            event.preventDefault();
+            const type = document.querySelector('input[name="ldType"]:checked').value;
+            const person = document.getElementById('ldPerson').value.trim();
+            const amount = parseFloat(document.getElementById('ldAmount').value);
+            const date = document.getElementById('ldDate').value;
+            const dueDate = document.getElementById('ldDueDate').value;
+            const notes = document.getElementById('ldNotes').value.trim();
+
+            if (!person || isNaN(amount) || amount <= 0 || !date) return;
+
+            ldRecords.unshift({
+                id: Date.now(),
+                type,
+                person,
+                amount,
+                date,
+                dueDate,
+                notes,
+                settled: false
+            });
+
+            saveData();
+            renderAll();
+            document.getElementById('ldForm').reset();
+            setInitialDates();
+            showToast('नयाँ लेनदेन थपियो!');
+        }
+
+        function toggleSettleLD(id) {
+            const rec = ldRecords.find(r => r.id === id);
+            if (!rec) return;
+            rec.settled = !rec.settled;
+            saveData();
+            renderAll();
+            showToast(rec.settled ? 'लेनदेन चुक्ता भएको चिन्ह लगाइयो।' : 'लेनदेन पुनः बाँकीमा सारियो।');
+        }
+
+        function deleteLD(id) {
+            ldRecords = ldRecords.filter(r => r.id !== id);
+            saveData();
+            renderAll();
+            showToast('लेनदेन हटाइयो।');
+        }
+
+        // Render Everything
+        function renderAll() {
+            renderSummary();
+            renderIncomeExpense();
+            renderCategoryBreakdown();
+            renderTransactions();
+            renderPersonSummary();
+            populatePersonDropdown();
+            renderStatement();
+            lucide.createIcons();
+        }
+
+        // Render Top Summary Cards
+        function renderSummary() {
+            let totalIncome = 0;
+            let totalExpense = 0;
+            let totalReceivable = 0;
+            let totalPayable = 0;
+
+            ieRecords.forEach(r => {
+                if (r.type === 'income') totalIncome += Number(r.amount);
+                else totalExpense += Number(r.amount);
+            });
+
+            ldRecords.forEach(r => {
+                if (!r.settled) {
+                    if (r.type === 'receivable') totalReceivable += Number(r.amount);
+                    else totalPayable += Number(r.amount);
+                }
+            });
+
+            const balance = totalIncome - totalExpense;
+
+            document.getElementById('summaryIncome').textContent = formatNPR(totalIncome);
+            document.getElementById('summaryExpense').textContent = formatNPR(totalExpense);
+            document.getElementById('summaryBalance').textContent = formatNPR(balance);
+            document.getElementById('summaryReceivable').textContent = formatNPR(totalReceivable);
+            document.getElementById('summaryPayable').textContent = formatNPR(totalPayable);
+        }
+
+        // Render Income/Expense Table
+        function renderIncomeExpense() {
+            const search = document.getElementById('ieSearch').value.toLowerCase().trim();
+            const filterType = document.getElementById('ieFilterType').value;
+            const filterCat = document.getElementById('ieFilterCategory').value;
+
+            const filtered = ieRecords.filter(r => {
+                if (filterType !== 'all' && r.type !== filterType) return false;
+                if (filterCat !== 'all' && r.category !== filterCat) return false;
+                if (search && !r.title.toLowerCase().includes(search) && !(r.notes || '').toLowerCase().includes(search) && !r.category.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            document.getElementById('ieCountBadge').textContent = `${filtered.length} अभिलेख`;
+            const tbody = document.getElementById('ieTableBody');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400">कुनै अभिलेख भेटिएन।</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const isInc = r.type === 'income';
+                const amtColor = isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+                const badgeBg = isInc ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400';
+                const sign = isInc ? '+' : '-';
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40 transition">
+                        <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">${escapeHtml(r.date)}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(r.title)}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${badgeBg}">${escapeHtml(r.category)}</span>
+                                ${r.notes ? `<span class="text-xs text-slate-400 truncate max-w-[180px]">${escapeHtml(r.notes)}</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap ${amtColor}">${sign} ${formatNPR(r.amount)}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="deleteIE(${r.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition" title="हटाउनुहोस्">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render Category Breakdown Bars
+        function renderCategoryBreakdown() {
+            const type = document.getElementById('breakdownType').value;
+            const container = document.getElementById('categoryBreakdown');
+            const totals = {};
+            let grandTotal = 0;
+
+            ieRecords.filter(r => r.type === type).forEach(r => {
+                totals[r.category] = (totals[r.category] || 0) + Number(r.amount);
+                grandTotal += Number(r.amount);
+            });
+
+            const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">अहिलेसम्म कुनै ${type === 'expense' ? 'खर्च' : 'आम्दानी'} विवरण छैन।</p>`;
+                return;
+            }
+
+            const barColor = type === 'expense' ? 'bg-rose-500' : 'bg-emerald-500';
+            container.innerHTML = sorted.map(([cat, amt]) => {
+                const pct = grandTotal > 0 ? ((amt / grandTotal) * 100).toFixed(1) : 0;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm mb-1">
+                            <span class="font-medium text-slate-700 dark:text-slate-200">${escapeHtml(cat)}</span>
+                            <span class="font-semibold text-slate-900 dark:text-white">${formatNPR(amt)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Person Summary (Net Balance per person)
+        function renderPersonSummary() {
+            const container = document.getElementById('personSummaryGrid');
+            const map = {};
+
+            ldRecords.forEach(r => {
+                if (r.settled) return;
+                const name = r.person.trim();
+                if (!map[name]) map[name] = 0;
+                map[name] += (r.type === 'receivable' ? Number(r.amount) : -Number(r.amount));
+            });
+
+            const entries = Object.entries(map).filter(([_, val]) => val !== 0);
+
+            if (entries.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slate-400 col-span-full text-center py-3">कुनै बाँकी लेनदेन छैन।</p>`;
+                return;
+            }
+
+            container.innerHTML = entries.map(([person, net]) => {
+                const isRec = net > 0;
+                const absAmt = Math.abs(net);
+                const cardClass = isRec
+                    ? 'bg-teal-50/70 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800/60'
+                    : 'bg-amber-50/70 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/60';
+                const textClass = isRec ? 'text-teal-700 dark:text-teal-400' : 'text-amber-700 dark:text-amber-400';
+                const label = isRec ? 'पाउनुपर्ने' : 'तिर्नुपर्ने';
+
+                return `
+                    <div class="rounded-xl p-3.5 border ${cardClass} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 dark:text-white text-sm truncate">${escapeHtml(person)}</p>
+                            <p class="text-xs font-medium ${textClass}">${label}</p>
+                        </div>
+                        <p class="font-bold text-base whitespace-nowrap ${textClass}">${formatNPR(absAmt)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Transactions Table
+        function renderTransactions() {
+            const filter = document.getElementById('ldFilterStatus').value;
+            const filtered = ldRecords.filter(r => {
+                if (filter === 'receivable') return !r.settled && r.type === 'receivable';
+                if (filter === 'payable') return !r.settled && r.type === 'payable';
+                if (filter === 'settled') return r.settled;
+                return true;
+            });
+
+            const tbody = document.getElementById('ldTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400">कुनै लेनदेन भेटिएन।</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const isRec = r.type === 'receivable';
+                const typeBadge = isRec
+                    ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">पाउनुपर्ने</span>`
+                    : `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">तिर्नुपर्ने</span>`;
+
+                const amtClass = r.settled
+                    ? 'text-slate-400 line-through'
+                    : (isRec ? 'text-teal-700 dark:text-teal-400' : 'text-amber-700 dark:text-amber-400');
+
+                const statusBtn = r.settled
+                    ? `<button onclick="toggleSettleLD(${r.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400 hover:opacity-80 transition">चुक्ता भयो</button>`
+                    : `<button onclick="toggleSettleLD(${r.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200 hover:bg-emerald-100 hover:text-emerald-700 dark:hover:bg-emerald-900/40 dark:hover:text-emerald-400 transition">बाँकी छ</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40 transition ${r.settled ? 'opacity-75' : ''}">
+                        <td class="px-4 py-3">
+                            <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(r.person)}</div>
+                            ${r.notes ? `<div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.notes)}</div>` : ''}
+                        </td>
+                        <td class="px-4 py-3">
+                            ${typeBadge}
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(r.date)}${r.dueDate ? ` (भाका: ${escapeHtml(r.dueDate)})` : ''}</div>
+                        </td>
+                        <td class="px-4 py-3 text-right font-bold whitespace-nowrap ${amtClass}">${formatNPR(r.amount)}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-center gap-1.5">
+                                ${statusBtn}
+                                <button onclick="deleteLD(${r.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition" title="हटाउनुहोस्">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Export Backup JSON
+        function exportData() {
+            const payload = {
+                owner: "देवराज सापकोटा",
+                exportedAt: new Date().toISOString(),
+                ieRecords,
+                ldRecords
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `devraj_hisab_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('ब्याकअप फाइल डाउनलोड भयो!');
+        }
+
+        // Import Restore JSON
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.ieRecords) && Array.isArray(data.ldRecords)) {
+                        ieRecords = data.ieRecords;
+                        ldRecords = data.ldRecords;
+                        saveData();
+                        renderAll();
+                        showToast('डेटा सफलतापूर्वक रिस्टोर भयो!');
+                    } else {
+                        showToast('अमान्य ब्याकअप फाइल।');
+                    }
+                } catch (err) {
+                    showToast('फाइल पढ्न समस्या भयो।');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Clear Data Modal
+        function openClearModal() {
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+        function closeClearModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+        function confirmClearAll() {
+            ieRecords = [];
+            ldRecords = [];
+            saveData();
+            renderAll();
+            closeClearModal();
+            showToast('सबै डेटा हटाइयो।');
+        }
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // ==============================
+        // Statements, Print/PDF & CSV
+        // ==============================
+        function populatePersonDropdown() {
+            const select = document.getElementById('stmtPerson');
+            if (!select) return;
+            const currentVal = select.value;
+            const persons = [...new Set(ldRecords.map(r => r.person.trim()).filter(Boolean))].sort();
+            select.innerHTML = `<option value="all">सबै व्यक्तिहरू</option>` +
+                persons.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+            if (persons.includes(currentVal) || currentVal === 'all') {
+                select.value = currentVal;
+            }
+        }
+
+        function onStatementTypeChange() {
+            const type = document.getElementById('stmtType').value;
+            const isPerson = type === 'person';
+            document.getElementById('stmtPersonWrapper').classList.toggle('hidden', !isPerson);
+            document.getElementById('stmtMonthWrapper').classList.toggle('hidden', isPerson);
+            document.getElementById('stmtFromWrapper').classList.toggle('hidden', isPerson);
+            document.getElementById('stmtToWrapper').classList.toggle('hidden', isPerson);
+            if (isPerson) populatePersonDropdown();
+            renderStatement();
+        }
+
+        function applyMonthFilter() {
+            const monthVal = document.getElementById('stmtMonth').value;
+            if (!monthVal) {
+                renderStatement();
+                return;
+            }
+            const [year, month] = monthVal.split('-').map(Number);
+            const firstDay = `${year}-${String(month).padStart(2, '0')}-01`;
+            const lastDayDate = new Date(year, month, 0).getDate();
+            const lastDay = `${year}-${String(month).padStart(2, '0')}-${String(lastDayDate).padStart(2, '0')}`;
+            document.getElementById('stmtFromDate').value = firstDay;
+            document.getElementById('stmtToDate').value = lastDay;
+            renderStatement();
+        }
+
+        function clearMonthAndRender() {
+            document.getElementById('stmtMonth').value = '';
+            renderStatement();
+        }
+
+        function resetStatementFilters() {
+            document.getElementById('stmtMonth').value = '';
+            document.getElementById('stmtFromDate').value = '';
+            document.getElementById('stmtToDate').value = '';
+            document.getElementById('stmtPerson').value = 'all';
+            renderStatement();
+        }
+
+        function getFilteredIERecordsForStatement() {
+            const fromDate = document.getElementById('stmtFromDate').value;
+            const toDate = document.getElementById('stmtToDate').value;
+            return ieRecords.filter(r => {
+                if (fromDate && r.date < fromDate) return false;
+                if (toDate && r.date > toDate) return false;
+                return true;
+            }).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+        }
+
+        function renderStatement() {
+            const type = document.getElementById('stmtType')?.value;
+            if (!type) return;
+
+            const subtitleEl = document.getElementById('stmtHeaderSubtitle');
+            const periodEl = document.getElementById('stmtPeriodText');
+            const printedEl = document.getElementById('stmtPrintedDateText');
+            const bodyEl = document.getElementById('stmtBodyContent');
+
+            const today = new Date();
+            printedEl.textContent = `प्रिन्ट मिति: ${today.toISOString().split('T')[0]}`;
+
+            const fromDate = document.getElementById('stmtFromDate').value;
+            const toDate = document.getElementById('stmtToDate').value;
+
+            if (type === 'ie') {
+                subtitleEl.textContent = 'आम्दानी र खर्चको पूर्ण स्टेटमेन्ट';
+                periodEl.textContent = (fromDate || toDate)
+                    ? `अवधि: ${fromDate || 'सुरु'} देखि ${toDate || 'आज'} सम्म`
+                    : 'अवधि: सबै अभिलेख';
+
+                let openingBalance = 0;
+                if (fromDate) {
+                    ieRecords.forEach(r => {
+                        if (r.date < fromDate) {
+                            openingBalance += (r.type === 'income' ? Number(r.amount) : -Number(r.amount));
+                        }
+                    });
+                }
+
+                const rows = getFilteredIERecordsForStatement();
+                let periodIncome = 0;
+                let periodExpense = 0;
+                let runningBalance = openingBalance;
+
+                const tableRowsHtml = rows.map((r, idx) => {
+                    const amt = Number(r.amount);
+                    if (r.type === 'income') {
+                        periodIncome += amt;
+                        runningBalance += amt;
+                    } else {
+                        periodExpense += amt;
+                        runningBalance -= amt;
+                    }
+                    return `
+                        <tr class="border-b border-slate-200 dark:border-slate-700">
+                            <td class="px-3 py-2 text-center text-xs">${idx + 1}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-xs">${escapeHtml(r.date)}</td>
+                            <td class="px-3 py-2">
+                                <div class="font-medium">${escapeHtml(r.title)}</div>
+                                ${r.notes ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(r.notes)}</div>` : ''}
+                            </td>
+                            <td class="px-3 py-2 text-xs">${escapeHtml(r.category)}</td>
+                            <td class="px-3 py-2 text-right font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${r.type === 'income' ? formatNPR(amt) : '-'}</td>
+                            <td class="px-3 py-2 text-right font-medium text-rose-700 dark:text-rose-400 whitespace-nowrap">${r.type === 'expense' ? formatNPR(amt) : '-'}</td>
+                            <td class="px-3 py-2 text-right font-semibold whitespace-nowrap">${formatNPR(runningBalance)}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const closingBalance = openingBalance + periodIncome - periodExpense;
+
+                bodyEl.innerHTML = `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+                            <p class="text-[11px] text-slate-500">सुरुको बचत (Opening)</p>
+                            <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5">${formatNPR(openingBalance)}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+                            <p class="text-[11px] text-emerald-700 dark:text-emerald-400">कुल आम्दानी</p>
+                            <p class="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">${formatNPR(periodIncome)}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800">
+                            <p class="text-[11px] text-rose-700 dark:text-rose-400">कुल खर्च</p>
+                            <p class="text-sm sm:text-base font-bold text-rose-700 dark:text-rose-400 mt-0.5">${formatNPR(periodExpense)}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                            <p class="text-[11px] text-blue-700 dark:text-blue-400">अन्तिम बचत (Closing)</p>
+                            <p class="text-sm sm:text-base font-bold text-blue-700 dark:text-blue-400 mt-0.5">${formatNPR(closingBalance)}</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 dark:border-slate-700">
+                            <thead class="bg-slate-100 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300">
+                                <tr>
+                                    <th class="px-3 py-2.5 text-center w-10">क्र.सं.</th>
+                                    <th class="px-3 py-2.5">मिति</th>
+                                    <th class="px-3 py-2.5">विवरण</th>
+                                    <th class="px-3 py-2.5">श्रेणी</th>
+                                    <th class="px-3 py-2.5 text-right">आम्दानी</th>
+                                    <th class="px-3 py-2.5 text-right">खर्च</th>
+                                    <th class="px-3 py-2.5 text-right">बाँकी (ब्यालेन्स)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows.length ? tableRowsHtml : `<tr><td colspan="7" class="px-3 py-8 text-center text-slate-400">छानिएको अवधिमा कुनै अभिलेख भेटिएन।</td></tr>`}
+                            </tbody>
+                            <tfoot class="bg-slate-50 dark:bg-slate-900/50 font-bold">
+                                <tr>
+                                    <td colspan="4" class="px-3 py-2.5 text-right">जम्मा</td>
+                                    <td class="px-3 py-2.5 text-right text-emerald-700 dark:text-emerald-400">${formatNPR(periodIncome)}</td>
+                                    <td class="px-3 py-2.5 text-right text-rose-700 dark:text-rose-400">${formatNPR(periodExpense)}</td>
+                                    <td class="px-3 py-2.5 text-right text-blue-700 dark:text-blue-400">${formatNPR(closingBalance)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                `;
+            } else if (type === 'category') {
+                subtitleEl.textContent = 'श्रेणीगत आम्दानी तथा खर्च विवरण';
+                periodEl.textContent = (fromDate || toDate)
+                    ? `अवधि: ${fromDate || 'सुरु'} देखि ${toDate || 'आज'} सम्म`
+                    : 'अवधि: सबै अभिलेख';
+
+                const rows = getFilteredIERecordsForStatement();
+                const expMap = {};
+                const incMap = {};
+                let totalExp = 0;
+                let totalInc = 0;
+
+                rows.forEach(r => {
+                    const amt = Number(r.amount);
+                    if (r.type === 'expense') {
+                        expMap[r.category] = (expMap[r.category] || 0) + amt;
+                        totalExp += amt;
+                    } else {
+                        incMap[r.category] = (incMap[r.category] || 0) + amt;
+                        totalInc += amt;
+                    }
+                });
+
+                const buildCatTable = (map, total, title, colorClass) => {
+                    const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+                    const body = entries.map(([cat, amt], i) => {
+                        const pct = total > 0 ? ((amt / total) * 100).toFixed(1) : '0.0';
+                        return `
+                            <tr class="border-b border-slate-200 dark:border-slate-700">
+                                <td class="px-3 py-2 text-center text-xs">${i + 1}</td>
+                                <td class="px-3 py-2 font-medium">${escapeHtml(cat)}</td>
+                                <td class="px-3 py-2 text-right font-semibold ${colorClass}">${formatNPR(amt)}</td>
+                                <td class="px-3 py-2 text-right text-xs">${pct}%</td>
+                            </tr>
+                        `;
+                    }).join('');
+                    return `
+                        <div>
+                            <h4 class="font-bold text-sm mb-2 ${colorClass}">${title}</h4>
+                            <table class="w-full text-xs sm:text-sm text-left border border-slate-200 dark:border-slate-700">
+                                <thead class="bg-slate-100 dark:bg-slate-900/70">
+                                    <tr>
+                                        <th class="px-3 py-2 text-center w-12">क्र.सं.</th>
+                                        <th class="px-3 py-2">श्रेणी</th>
+                                        <th class="px-3 py-2 text-right">जम्मा रकम</th>
+                                        <th class="px-3 py-2 text-right w-24">प्रतिशत</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${entries.length ? body : `<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">कुनै विवरण छैन।</td></tr>`}
+                                </tbody>
+                                <tfoot class="bg-slate-50 dark:bg-slate-900/50 font-bold">
+                                    <tr>
+                                        <td colspan="2" class="px-3 py-2 text-right">कुल जम्मा</td>
+                                        <td class="px-3 py-2 text-right ${colorClass}">${formatNPR(total)}</td>
+                                        <td class="px-3 py-2 text-right">${total > 0 ? '100%' : '0%'}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    `;
+                };
+
+                bodyEl.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        ${buildCatTable(expMap, totalExp, 'खर्चको श्रेणीगत विवरण', 'text-rose-700 dark:text-rose-400')}
+                        ${buildCatTable(incMap, totalInc, 'आम्दानीको श्रेणीगत विवरण', 'text-emerald-700 dark:text-emerald-400')}
+                    </div>
+                `;
+            } else if (type === 'person') {
+                const selectedPerson = document.getElementById('stmtPerson').value;
+                subtitleEl.textContent = selectedPerson === 'all'
+                    ? 'व्यक्तिगत लेनदेन स्टेटमेन्ट (सबै व्यक्तिहरू)'
+                    : `व्यक्तिगत लेनदेन स्टेटमेन्ट: ${selectedPerson}`;
+                periodEl.textContent = 'अवधि: सबै अभिलेख';
+
+                const rows = ldRecords.filter(r => selectedPerson === 'all' || r.person.trim() === selectedPerson)
+                    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+
+                let totalRec = 0;
+                let totalPay = 0;
+                let pendingNet = 0;
+
+                const bodyRows = rows.map((r, i) => {
+                    const amt = Number(r.amount);
+                    if (r.type === 'receivable') totalRec += amt;
+                    else totalPay += amt;
+                    if (!r.settled) {
+                        pendingNet += (r.type === 'receivable' ? amt : -amt);
+                    }
+                    return `
+                        <tr class="border-b border-slate-200 dark:border-slate-700">
+                            <td class="px-3 py-2 text-center text-xs">${i + 1}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-xs">${escapeHtml(r.date)}</td>
+                            <td class="px-3 py-2 font-medium">${escapeHtml(r.person)}</td>
+                            <td class="px-3 py-2 text-xs">${escapeHtml(r.notes || '-')}</td>
+                            <td class="px-3 py-2 text-right text-teal-700 dark:text-teal-400 font-medium">${r.type === 'receivable' ? formatNPR(amt) : '-'}</td>
+                            <td class="px-3 py-2 text-right text-amber-700 dark:text-amber-400 font-medium">${r.type === 'payable' ? formatNPR(amt) : '-'}</td>
+                            <td class="px-3 py-2 text-center text-xs font-semibold">${r.settled ? 'चुक्ता भएको' : 'बाँकी'}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const netLabel = pendingNet > 0
+                    ? `मैले पाउनु पर्ने (Net): ${formatNPR(pendingNet)}`
+                    : (pendingNet < 0 ? `मैले तिर्नु पर्ने (Net): ${formatNPR(Math.abs(pendingNet))}` : 'कुनै बाँकी छैन (रू. 0)');
+
+                bodyEl.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3 rounded-xl bg-teal-50/70 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800">
+                            <p class="text-[11px] text-teal-700 dark:text-teal-400">कुल पाउनुपर्ने (दिएको)</p>
+                            <p class="text-sm sm:text-base font-bold text-teal-700 dark:text-teal-400 mt-0.5">${formatNPR(totalRec)}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                            <p class="text-[11px] text-amber-700 dark:text-amber-400">कुल तिर्नुपर्ने (लिएको)</p>
+                            <p class="text-sm sm:text-base font-bold text-amber-700 dark:text-amber-400 mt-0.5">${formatNPR(totalPay)}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                            <p class="text-[11px] text-blue-700 dark:text-blue-400">हालको बाँकी सारांश</p>
+                            <p class="text-sm font-bold text-blue-700 dark:text-blue-400 mt-0.5">${netLabel}</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 dark:border-slate-700">
+                            <thead class="bg-slate-100 dark:bg-slate-900/70">
+                                <tr>
+                                    <th class="px-3 py-2.5 text-center w-10">क्र.सं.</th>
+                                    <th class="px-3 py-2.5">मिति</th>
+                                    <th class="px-3 py-2.5">व्यक्तिको नाम</th>
+                                    <th class="px-3 py-2.5">विवरण / कैफियत</th>
+                                    <th class="px-3 py-2.5 text-right">पाउनुपर्ने (दिएको)</th>
+                                    <th class="px-3 py-2.5 text-right">तिर्नुपर्ने (लिएको)</th>
+                                    <th class="px-3 py-2.5 text-center">स्थिति</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows.length ? bodyRows : `<tr><td colspan="7" class="px-3 py-8 text-center text-slate-400">कुनै लेनदेन विवरण भेटिएन।</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        function printStatement() {
+            renderStatement();
+            window.print();
+        }
+
+        function exportStatementCSV() {
+            const type = document.getElementById('stmtType').value;
+            let csvRows = [];
+            let filename = 'devraj_statement.csv';
+
+            const csvEsc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+            if (type === 'ie') {
+                filename = `devraj_income_expense_${new Date().toISOString().split('T')[0]}.csv`;
+                csvRows.push(['मिति', 'प्रकार', 'शीर्षक', 'श्रेणी', 'रकम (रू.)', 'कैफियत'].map(csvEsc).join(','));
+                getFilteredIERecordsForStatement().forEach(r => {
+                    csvRows.push([
+                        r.date,
+                        r.type === 'income' ? 'आम्दानी' : 'खर्च',
+                        r.title,
+                        r.category,
+                        r.amount,
+                        r.notes || ''
+                    ].map(csvEsc).join(','));
+                });
+            } else if (type === 'category') {
+                filename = `devraj_category_summary_${new Date().toISOString().split('T')[0]}.csv`;
+                csvRows.push(['प्रकार', 'श्रेणी', 'जम्मा रकम (रू.)'].map(csvEsc).join(','));
+                const expMap = {}, incMap = {};
+                getFilteredIERecordsForStatement().forEach(r => {
+                    if (r.type === 'expense') expMap[r.category] = (expMap[r.category] || 0) + Number(r.amount);
+                    else incMap[r.category] = (incMap[r.category] || 0) + Number(r.amount);
+                });
+                Object.entries(incMap).forEach(([c, a]) => csvRows.push(['आम्दानी', c, a].map(csvEsc).join(',')));
+                Object.entries(expMap).forEach(([c, a]) => csvRows.push(['खर्च', c, a].map(csvEsc).join(',')));
+            } else {
+                const selectedPerson = document.getElementById('stmtPerson').value;
+                filename = `devraj_lenden_statement_${new Date().toISOString().split('T')[0]}.csv`;
+                csvRows.push(['मिति', 'व्यक्तिको नाम', 'प्रकार', 'रकम (रू.)', 'स्थिति', 'विवरण'].map(csvEsc).join(','));
+                ldRecords.filter(r => selectedPerson === 'all' || r.person.trim() === selectedPerson).forEach(r => {
+                    csvRows.push([
+                        r.date,
+                        r.person,
+                        r.type === 'receivable' ? 'पाउनुपर्ने' : 'तिर्नुपर्ने',
+                        r.amount,
+                        r.settled ? 'चुक्ता भएको' : 'बाँकी',
+                        r.notes || ''
+                    ].map(csvEsc).join(','));
+                });
+            }
+
+            // Add UTF-8 BOM so Excel opens Nepali Devanagari cleanly
+            const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV (Excel) फाइल डाउनलोड भयो!');
+        }
+
+        // Escape HTML for XSS safety
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Cloud Modal Helpers
+        function openCloudModal() {
+            document.getElementById('cloudModal').classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function closeCloudModal() {
+            document.getElementById('cloudModal').classList.add('hidden');
+        }
+        function handleGoogleSignIn() {
+            if (typeof window.cloudSignInWithGoogle === 'function') {
+                window.cloudSignInWithGoogle();
+            } else {
+                showToast('क्लाउड सेवा लोड हुँदैछ, कृपया एकछिन पर्खनुहोस्...');
+            }
+        }
+        function handleCloudSignOut() {
+            if (typeof window.cloudSignOutUser === 'function') {
+                window.cloudSignOutUser();
+            }
+        }
+        function forceCloudSyncNow() {
+            if (typeof window.syncToCloud === 'function') {
+                window.syncToCloud(true);
+            }
+        }
+    </script>
+
+    <!-- Firebase Cloud Sync & Google Authentication Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithCustomToken,
+            signInAnonymously,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const TARGET_EMAIL = 'devrajsapkota55@gmail.com';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'devraj-hisab-app';
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let isApplyingRemote = false;
+
+        function updateCloudUI(status, detailText = '') {
+            const dot = document.getElementById('cloudStatusDot');
+            const statusText = document.getElementById('cloudStatusText');
+            const badge = document.getElementById('cloudModalBadge');
+            const lastSync = document.getElementById('cloudLastSyncText');
+            const signedOutActions = document.getElementById('cloudSignedOutActions');
+            const signedInActions = document.getElementById('cloudSignedInActions');
+
+            if (status === 'synced') {
+                const emailLabel = currentUser?.email || TARGET_EMAIL;
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+                statusText.textContent = `Cloud Synced (${emailLabel})`;
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+                badge.textContent = 'सिंक भइसकेको छ (Connected)';
+                if (detailText) lastSync.textContent = detailText;
+                signedOutActions.classList.add('hidden');
+                signedInActions.classList.remove('hidden');
+            } else if (status === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse shrink-0';
+                statusText.textContent = 'सिंक हुँदैछ...';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
+                badge.textContent = 'सिंक हुँदैछ...';
+            } else if (status === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+                statusText.textContent = 'Sign in with Google';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300';
+                badge.textContent = detailText || 'कनेक्सन समस्या';
+                signedOutActions.classList.remove('hidden');
+                signedInActions.classList.add('hidden');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+                statusText.textContent = 'Sign in with Google';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+                badge.textContent = 'अफलाइन / लगइन बाँकी';
+                signedOutActions.classList.remove('hidden');
+                signedInActions.classList.add('hidden');
+            }
+        }
+
+        function getUserDocRef(user) {
+            return doc(db, 'artifacts', appId, 'users', user.uid, 'ledger', 'main');
+        }
+
+        function startRealtimeListener(user) {
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+            if (!user || !db) return;
+
+            const ref = getUserDocRef(user);
+            unsubscribeSnapshot = onSnapshot(
+                ref,
+                (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (Array.isArray(data.ieRecords) && Array.isArray(data.ldRecords)) {
+                            isApplyingRemote = true;
+                            ieRecords = data.ieRecords;
+                            ldRecords = data.ldRecords;
+                            localStorage.setItem(STORAGE_KEY_IE, JSON.stringify(ieRecords));
+                            localStorage.setItem(STORAGE_KEY_LD, JSON.stringify(ldRecords));
+                            renderAll();
+                            isApplyingRemote = false;
+                        }
+                        const nowStr = new Date().toLocaleTimeString('ne-NP');
+                        updateCloudUI('synced', nowStr);
+                    } else {
+                        window.syncToCloud(false);
+                    }
+                },
+                (err) => {
+                    console.error('Firestore listener error:', err);
+                    updateCloudUI('error', 'डेटा पढ्न समस्या भयो');
+                }
+            );
+        }
+
+        window.syncToCloud = async function(showNotification = false) {
+            if (!currentUser || !db || isApplyingRemote) return;
+            try {
+                updateCloudUI('syncing');
+                const ref = getUserDocRef(currentUser);
+                await setDoc(ref, {
+                    ownerEmail: currentUser.email || TARGET_EMAIL,
+                    ownerName: 'देवराज सापकोटा',
+                    updatedAt: new Date().toISOString(),
+                    ieRecords: ieRecords,
+                    ldRecords: ldRecords
+                });
+                const nowStr = new Date().toLocaleTimeString('ne-NP');
+                updateCloudUI('synced', nowStr);
+                if (showNotification) showToast('क्लाउडमा सफलतापूर्वक सिंक भयो!');
+            } catch (err) {
+                console.error('Cloud sync write error:', err);
+                updateCloudUI('error', 'सिंक गर्न समस्या भयो');
+                if (showNotification) showToast('क्लाउड सिंक असफल भयो।');
+            }
+        };
+
+        window.cloudSignInWithGoogle = async function() {
+            if (!auth) {
+                showToast('क्लाउड कन्फिगरेसन सेट गरिएको छैन।');
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ login_hint: TARGET_EMAIL });
+                const result = await signInWithPopup(auth, provider);
+                currentUser = result.user;
+                showToast(`स्वागत छ! ${currentUser.email || TARGET_EMAIL}`);
+                closeCloudModal();
+            } catch (err) {
+                console.error('Google Sign-In error:', err);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                showToast('अतिथि क्लाउड सत्र सक्रिय गरियो।');
+            }
+        };
+
+        window.cloudSignOutUser = async function() {
+            if (!auth) return;
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            await signOut(auth);
+            currentUser = null;
+            updateCloudUI('signed_out');
+            showToast('क्लाउडबाट साइन आउट भयो।');
+        };
+
+        async function initFirebaseCloud() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateCloudUI('signed_out');
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        updateCloudUI('synced', 'जडान हुँदै...');
+                        startRealtimeListener(user);
+                    } else {
+                        updateCloudUI('signed_out');
+                    }
+                });
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                }
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateCloudUI('signed_out');
+            }
+        }
+
+        initFirebaseCloud();
+    </script>
+</body>
+</html>
