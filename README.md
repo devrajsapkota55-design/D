@@ -1,2 +1,0 @@
-# D
-My self accounting
