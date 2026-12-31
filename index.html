@@ -73,7 +73,7 @@ button.secondary{background:#20314a;color:var(--text);border:1px solid var(--lin
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
 
@@ -190,9 +190,18 @@ try{
   
   $("loginBtn").onclick = async () => {
     if(user){ await signOut(auth); return; }
-    try{ await signInWithPopup(auth, new GoogleAuthProvider()); }
-    catch(e){ alert("Google Login हुन सकेन: " + e.code); }
+    try{ await signInWithRedirect(auth, new GoogleAuthProvider()); }
+    catch(e){ alert("Google Login सुरु गर्न सकिएन: " + e.code); }
   };
+
+  getRedirectResult(auth)
+    .then((result) => {
+      if (result) {
+        user = result.user;
+      }
+    }).catch((error) => {
+      console.error("Redirect error: ", error);
+    });
 
   onAuthStateChanged(auth, async u => {
     user = u;
