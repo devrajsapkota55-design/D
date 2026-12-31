@@ -93,7 +93,7 @@ const today = new Date().toLocaleDateString("en-CA");
 $("date").value = today;
 
 let entries = JSON.parse(localStorage.getItem("pap_entries") || "[]");
-let filter = "all", user = null, db = null, auth = null, saveTimer = null, dirtyCloud = false;
+let filter = "all", user = null, db = null, auth = getAuth(), saveTimer = null, dirtyCloud = false;
 
 function persistLocal(){ localStorage.setItem("pap_entries", JSON.stringify(entries)); }
 function status(label, ok=false){ $("syncLabel").textContent = label; $("syncText").textContent = label; $("syncDot").className = "dot" + (ok ? " ok" : ""); }
